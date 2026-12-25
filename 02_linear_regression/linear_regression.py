@@ -83,3 +83,5 @@ for epoch in range(epochs):
 print(f"\nTopilgan: w = {np.round(w, 2)}, b = {b:.2f}")
 print("Haqiqiy:  w = [2, 10], b = 5")
 
+#-----------REGRESSIYA →  Normal tenglama
+
