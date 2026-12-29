@@ -84,4 +84,30 @@ print(f"\nTopilgan: w = {np.round(w, 2)}, b = {b:.2f}")
 print("Haqiqiy:  w = [2, 10], b = 5")
 
 #-----------REGRESSIYA →  Normal tenglama
+# Normal tenglama: w = (Xᵀ X)⁻¹ Xᵀ y
+
+# 1. Boshiga birlar ustunni qo'shamiz (b uchun)
+X_b = np.column_stack([np.ones(m), X])
+print("X_b:\n", X_b)
+
+# 2.Formula
+XtX = X_b.T @  X_b
+Xty = X_b.T @ y
+print("XtX:\n", XtX)
+print("Xty:\n", Xty)
+
+print("det(XtX):", round(np.linalg.det(XtX), 4))
+
+w_toliq = np.linalg.inv(XtX) @ Xty
+
+b_normal = w_toliq[0]
+w_normal = w_toliq[1:]
+print(f"\nNormal tenglama: w = {w_normal}, b = {b_normal}")
+
+# 3. scikit learn bilan tekshirish
+from sklearn.linear_model import LinearRegression
+
+model = LinearRegression()
+model.fit(X,y)
+print(f"scikit-learn: w = {model.coef_}, b = {model.intercept_}")
 
