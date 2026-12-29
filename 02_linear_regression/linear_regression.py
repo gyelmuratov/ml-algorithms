@@ -111,3 +111,63 @@ model = LinearRegression()
 model.fit(X,y)
 print(f"scikit-learn: w = {model.coef_}, b = {model.intercept_}")
 
+#-----------Polinomial Regressiya-----------#
+# 1. Ma'lumot (egri: y = x2 + 1) lekin model buni bilmaydi
+x = np.array([1, 2, 3, 4])
+y = np.array([2, 5, 10, 17])
+m = len(x)
+
+# 2. Avval oddiy to'g'ri chiziq (1-daraja) bilan urunib ko'ramiz
+X_b_lin = np.column_stack([np.ones(m), x])      # [1, x]
+w_lin = np.linalg.inv(X_b_lin.T @ X_b_lin) @ X_b_lin.T @ y
+
+y_hat_lin = X_b_lin @ w_lin
+mse_lin = np.mean((y_hat_lin-y)**2)
+
+print("To'g'ri chiziq:")
+print(f" b = {w_lin[0]:.2f}, w1 = {w_lin[1]:.2f}")
+print(f"bashorat = {y_hat_lin}")
+print(f" MSE = {mse_lin:.4f}")
+
+#---------Polinomial  (2-daraja):  x2 ustun qo'shamiz
+X_poly = np.column_stack([x, x ** 2])
+X_b = np.column_stack([np.ones(m), X_poly])
+print("\nX_b:\n", X_b)
+
+XtX = X_b.T @ X_b
+Xty = X_b.T @ y
+print("XtX:\n", XtX)
+print("Xty:", Xty)
+
+w_toliq = np.linalg.inv(XtX) @ Xty
+b = w_toliq[0]
+w = w_toliq[1:]
+
+y_hat = X_b @ w_toliq
+mse = np.mean((y_hat - y) ** 2)
+
+print("\nPolinom (2-daraja):")
+print(f"  b = {b:.2f}, w1 = {w[0]:.2f}, w2 = {w[1]:.2f}")
+print(f"  bashorat = {np.round(y_hat, 2)}")
+print(f"  MSE = {mse:.4f}")
+
+# 4. Yangi nuqta uchun bashorat: x = 5
+
+x_yangi = 5
+y_yangi = b + w[0] * x_yangi + w[1] * x_yangi ** 2
+print(f"\nx = 5 uchun bashorat: {y_yangi:.2f}")     # 5² + 1 = 26
+
+#----------- 5. scikit learn bilsh --------------#
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.linear_model import LinearRegression
+
+poly = PolynomialFeatures(degree=2, include_bias=False)
+X_poly_sk = poly.fit_transform(x.reshape(-1, 1))
+print("PolynomialFeatures natijasi: ", X_poly_sk)
+
+model = LinearRegression()
+model.fit(X_poly_sk, y)
+print(f"scikit-learn: w = {np.round(model.coef_, 2)}, b = {model.intercept_:.2f}")
+
+x_yangi_sk = poly.transform([[5]])
+print("x = 5 uchun:", model.predict(x_yangi_sk))
